@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - จัดการร้านอาหาร</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <script>
+        if (localStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'login.html';
+        }
+        document.getElementById('userEmail').textContent = localStorage.getItem('adminEmail') || 'Admin';
+    </script>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>Admin</h2>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" onclick="showPage('dashboard')" class="nav-item active">
+                <span class="icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" onclick="showPage('products')" class="nav-item">
+                <span class="icon">📦</span>
+                <span>จัดการสินค้า</span>
+            </a>
+            <a href="#" onclick="showPage('orders')" class="nav-item">
+                <span class="icon">📋</span>
+                <span>ออเดอร์</span>
+            </a>
+            <a href="#" onclick="showPage('reports')" class="nav-item">
+                <span class="icon">📈</span>
+                <span>Reports</span>
+            </a>
+            <a href="#" onclick="showPage('financial')" class="nav-item">
+                <span class="icon">💰</span>
+                <span>การตรวจสอบสถานะการเงิน</span>
+            </a>
+            <a href="#" onclick="showPage('chart')" class="nav-item">
+                <span class="icon">📊</span>
+                <span>การคำนวณการขายเป็นกราฟ</span>
+            </a>
+            <a href="#" onclick="logout()" class="nav-item logout">
+                <span class="icon">🚪</span>
+                <span>ออกจากระบบ</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="topbar">
+            <h1>ระบบจัดการร้านอาหาร</h1>
+            <div class="user-info">
+                <span id="userEmail"></span>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Dashboard -->
+            <div id="dashboardPage" class="page active">
+                <h2>Dashboard</h2>
+                <div class="dashboard-cards">
+                    <div class="dash-card">
+                        <div class="dash-icon">💰</div>
+                        <div class="dash-info">
+                            <h3>ยอดขายวันนี้</h3>
+                            <p class="dash-value" id="todaySales">0 ฿</p>
+                        </div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-icon">📦</div>
+                        <div class="dash-info">
+                            <h3>สินค้าทั้งหมด</h3>
+                            <p class="dash-value" id="totalProducts">0</p>
+                        </div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-icon">📋</div>
+                        <div class="dash-info">
+                            <h3>ออเดอร์วันนี้</h3>
+                            <p class="dash-value" id="todayOrders">0</p>
+                        </div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="dash-icon">⏳</div>
+                        <div class="dash-info">
+                            <h3>รอออกใบเสร็จ</h3>
+                            <p class="dash-value" id="pendingOrders">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- จัดการสินค้า -->
+            <div id="productsPage" class="page">
+                <h2>จัดการสินค้า</h2>
+                <div class="form-card">
+                    <h3>เพิ่มสินค้าใหม่</h3>
+                    <form id="productForm">
+                        <input type="text" id="productName" placeholder="ชื่อสินค้า" required>
+                        <input type="number" id="productPrice" placeholder="ราคา (บาท)" min="1" required>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 8px; color: #2d3436; font-weight: 600;">รูปภาพสินค้า:</label>
+                            <input type="file" id="productImage" accept="image/*" required style="padding: 10px; border: 2px dashed #e8e8e8; border-radius: 12px; width: 100%; cursor: pointer;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 8px; color: #2d3436; font-weight: 600;">หมวดหมู่สินค้า:</label>
+                            <select id="productCategory" required style="width: 100%; padding: 12px; border: 2px solid #e8e8e8; border-radius: 12px; font-size: 16px; cursor: pointer;">
+                                <option value="">-- เลือกหมวดหมู่ --</option>
+                                <option value="food">🍔 อาหาร</option>
+                                <option value="drink">🥤 เครื่องดื่ม</option>
+                                <option value="dessert">🍰 ของหวาน</option>
+                            </select>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 8px; color: #2d3436; font-weight: 600;">ป้ายพิเศษ (เลือกได้):</label>
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 8px;">
+                                <input type="checkbox" id="productRecommended" style="width: 20px; height: 20px; cursor: pointer;">
+                                <span style="color: #2d3436;">⭐ เมนูแนะนำ</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" id="productBestseller" style="width: 20px; height: 20px; cursor: pointer;">
+                                <span style="color: #2d3436;">🔥 เมนูขายดี</span>
+                            </label>
+                        </div>
+                        <div id="imagePreview" style="margin: 15px 0; text-align: center;"></div>
+                        <button type="submit">➕ เพิ่มสินค้า</button>
+                    </form>
+                </div>
+                <div class="product-list">
+                    <h3>รายการสินค้า</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>รูปภาพ</th>
+                                <th>ชื่อสินค้า</th>
+                                <th>ราคา</th>
+                                <th>หมวดหมู่</th>
+                                <th>สถานะ</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ออเดอร์ -->
+            <div id="ordersPage" class="page">
+                <h2>รายการออเดอร์</h2>
+                <div class="orders-list" id="ordersList"></div>
+            </div>
+
+            <!-- Reports -->
+            <div id="reportsPage" class="page">
+                <h2>Reports</h2>
+                <div class="report-filters">
+                    <select id="reportType" onchange="generateReport()">
+                        <option value="daily">รายวัน</option>
+                        <option value="monthly">รายเดือน</option>
+                        <option value="yearly">รายปี</option>
+                    </select>
+                    <select id="reportMonth" onchange="generateReport()">
+                        <option value="1">มกราคม</option>
+                        <option value="2">กุมภาพันธ์</option>
+                        <option value="3">มีนาคม</option>
+                        <option value="4">เมษายน</option>
+                        <option value="5">พฤษภาคม</option>
+                        <option value="6">มิถุนายน</option>
+                        <option value="7">กรกฎาคม</option>
+                        <option value="8">สิงหาคม</option>
+                        <option value="9">กันยายน</option>
+                        <option value="10">ตุลาคม</option>
+                        <option value="11">พฤศจิกายน</option>
+                        <option value="12">ธันวาคม</option>
+                    </select>
+                    <select id="reportYear" onchange="generateReport()">
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                    </select>
+                </div>
+                <div class="report-result">
+                    <div class="report-summary">
+                        <div class="summary-card">
+                            <h4>ยอดขายทั้งหมด</h4>
+                            <div class="value" id="totalSales">0 ฿</div>
+                        </div>
+                        <div class="summary-card">
+                            <h4>จำนวนออเดอร์</h4>
+                            <div class="value" id="totalOrders">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <h4>สินค้าขายดี</h4>
+                            <div class="value" id="topProduct">-</div>
+                        </div>
+                    </div>
+                    <div class="order-details" id="orderDetails"></div>
+                </div>
+            </div>
+
+            <!-- การตรวจสอบสถานะการเงิน -->
+            <div id="financialPage" class="page">
+                <h2>การตรวจสอบสถานะการเงิน</h2>
+                <div class="financial-cards">
+                    <div class="financial-card">
+                        <h3>💵 รายรับทั้งหมด</h3>
+                        <p class="financial-value" id="totalIncome">0 ฿</p>
+                        <small>ยอดขายทั้งหมด</small>
+                    </div>
+                    <div class="financial-card">
+                        <h3>📅 รายรับเดือนนี้</h3>
+                        <p class="financial-value" id="monthIncome">0 ฿</p>
+                        <small>ยอดขายเดือนปัจจุบัน</small>
+                    </div>
+                    <div class="financial-card">
+                        <h3>📆 รายรับวันนี้</h3>
+                        <p class="financial-value" id="todayIncome">0 ฿</p>
+                        <small>ยอดขายวันนี้</small>
+                    </div>
+                    <div class="financial-card">
+                        <h3>📊 ค่าเฉลี่ยต่อออเดอร์</h3>
+                        <p class="financial-value" id="avgOrder">0 ฿</p>
+                        <small>ยอดเฉลี่ยต่อออเดอร์</small>
+                    </div>
+                </div>
+                <div class="financial-table">
+                    <h3>รายละเอียดการเงิน</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>วันที่</th>
+                                <th>จำนวนออเดอร์</th>
+                                <th>ยอดขาย</th>
+                            </tr>
+                        </thead>
+                        <tbody id="financialTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- การคำนวณการขายเป็นกราฟ -->
+            <div id="chartPage" class="page">
+                <h2>การคำนวณการขายเป็นกราฟ</h2>
+                <div class="chart-container">
+                    <canvas id="salesChart" width="400" height="200"></canvas>
+                </div>
+                <div class="chart-info">
+                    <h3>สรุปยอดขาย 7 วันล่าสุด</h3>
+                    <div id="chartSummary"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
